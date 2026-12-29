@@ -106,7 +106,9 @@ A fan app that crashes leaves its last speed in effect, as on a real Mac. `sudo 
 
 ## Install
 
-1. Back up your working EFI to a USB stick and [build the kext](#build-from-source). There is no release yet.
+1. Back up your working EFI to a USB stick. Download or clone this repository for the tools. For the kext, either
+   [build it](#build-from-source), or take `NUCFanBridge-<version>.zip` from [Releases](../../releases) and put
+   `NUCFanBridge.kext` into a folder `build/` next to `tools/`.
 2. With the ESP mounted:
 
    ```bash

@@ -90,7 +90,8 @@ EC 根据一块内存窗口里的 15 个字节算出风扇占空比。这块窗�
 
 ## 安装
 
-1. 把能用的 EFI 备份到 U 盘，然后[编译 kext](#从源码编译)。目前还没有发布版。
+1. 把能用的 EFI 备份到 U 盘。工具在本仓库里，先下载或克隆。kext 可以[自己编译](#从源码编译)，也可以从 [Releases](../../releases) 下载
+   `NUCFanBridge-<版本>.zip`，把里面的 `NUCFanBridge.kext` 放进与 `tools/` 同级的 `build/` 文件夹。
 2. 挂载 ESP 后：
 
    ```bash
