@@ -1,0 +1,41 @@
+# Changelog — Law of Causality
+
+English | [简体中文](CHANGELOG.zh-CN.md)
+
+Version numbers are those of the NUCFanBridge kext. 0.4.2 is the first version published here; the earlier ones were test
+builds for the development machine.
+
+## 0.4.2 — 2026-12-28
+
+Fixes findings of an independent review of 0.4.1. Offline tests only so far, not yet run on hardware.
+
+### Fixed
+- A lost slope write during a restore could leave the fan at a flat 35 %, and the kext then gave up. A duty is now taken
+  back only after its slope has been read back, and a failed restore is repeated every second.
+- An implausibly high speed reading counted as a healthy fan while a duty was held. The range is now 1000–6000 RPM.
+- `fanctl.py set` unlocked a tripped protection and cancelled a fan app's setting when it ended. It now ends only its own lease.
+- A `fanctl.py set` that was still running took the fan back after `fanctl.py auto`.
+- `smctest.py` left the fan in manual mode when the SMC connection broke.
+- `install.py` deleted the old kext before the new one was in place. It now checks the free space, verifies the copy, swaps, and
+  rolls back on any error.
+- `fanctl.py` accepted other sensor combinations that the kext refuses, and ignored a refused release.
+- `p0check.py --watch` accepted a speed that falls while the duty rises.
+
+### Changed
+- The kext no longer reads the EC while the system is going to sleep.
+- New property `Reset`; `Duty` = 0 only ends the lease.
+
+## 0.4.1 — 2026-12-28
+- Target 0 in manual mode means 35 % instead of "keep the present speed", as FanBar expects.
+
+## 0.4.0 — 2026-12-28
+- SMC keys `F0Md`, `F0Tg` and `FS! ` through VirtualSMC. The protection stays locked after it has tripped.
+
+## 0.3.0 — 2026-12-28
+- Any duty from 35 to 75 % with a 10-second lease, and calibration.
+
+## 0.2.0 — 2026-12-28
+- First write: one fixed experiment, 35 to 50 % for 30 seconds.
+
+## 0.1.0 — 2026-12-28
+- Read-only probe of the EC window.

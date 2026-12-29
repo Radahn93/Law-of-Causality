@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  OpenCore config.plist, Kernel, Add: put this entry AFTER Lilu.kext, VirtualSMC.kext and SMCSuperIO.kext.
+  Without the boot-arg -nfbctl the kext only reads.
+-->
+<plist version="1.0">
+<array>
+	<dict>
+		<key>Arch</key>
+		<string>x86_64</string>
+		<key>BundlePath</key>
+		<string>NUCFanBridge.kext</string>
+		<key>Comment</key>
+		<string>NUC8 EC fan window, read-only unless -nfbctl (disable: -nfboff)</string>
+		<key>Enabled</key>
+		<true/>
+		<key>ExecutablePath</key>
+		<string>Contents/MacOS/NUCFanBridge</string>
+		<key>MaxKernel</key>
+		<string>25.99.99</string>
+		<key>MinKernel</key>
+		<string>25.0.0</string>
+		<key>PlistPath</key>
+		<string>Contents/Info.plist</string>
+	</dict>
+</array>
+</plist>

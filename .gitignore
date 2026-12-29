@@ -1,0 +1,16 @@
+# build output and fetched dependencies
+build/
+deps/
+*.o
+*.zip
+
+# local measurements and backups (config.plist holds serial numbers)
+/p[0-3]-*
+/before.bin
+backup/
+EFI/
+*.plist.pre-nfb
+
+.DS_Store
+._*
+__pycache__/

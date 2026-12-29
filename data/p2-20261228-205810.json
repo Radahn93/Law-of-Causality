@@ -1,0 +1,78 @@
+{
+ "passed": true,
+ "stopped": null,
+ "up": [
+  {
+   "duty": 35,
+   "rpm": 2552,
+   "spread": 31
+  },
+  {
+   "duty": 40,
+   "rpm": 2890,
+   "spread": 16
+  },
+  {
+   "duty": 45,
+   "rpm": 3161,
+   "spread": 19
+  },
+  {
+   "duty": 50,
+   "rpm": 3411,
+   "spread": 40
+  },
+  {
+   "duty": 55,
+   "rpm": 3652,
+   "spread": 21
+  },
+  {
+   "duty": 60,
+   "rpm": 3874,
+   "spread": 31
+  },
+  {
+   "duty": 65,
+   "rpm": 4086,
+   "spread": 22
+  },
+  {
+   "duty": 70,
+   "rpm": 4307,
+   "spread": 36
+  },
+  {
+   "duty": 75,
+   "rpm": 4502,
+   "spread": 32
+  }
+ ],
+ "down": [
+  {
+   "duty": 65,
+   "rpm": 4077,
+   "spread": 39
+  },
+  {
+   "duty": 55,
+   "rpm": 3637,
+   "spread": 18
+  },
+  {
+   "duty": 45,
+   "rpm": 3144,
+   "spread": 17
+  },
+  {
+   "duty": 35,
+   "rpm": 2592,
+   "spread": 25
+  }
+ ],
+ "lease": {
+  "seconds": 9.5,
+  "outcome": "lease expired",
+  "restored": true
+ }
+}
