@@ -75,7 +75,7 @@ Machine: NUC8i5BEK (i5-8259U), EC firmware 03.19, BIOS fan mode *Balanced*, macO
 | 35 % held under full load | 0.3.0 | above 85 °C the EC went to 4500 RPM by itself within 5 s |
 | Apple's SMC keys, written the way Stats does | 0.4.0, 0.4.2 | all steps passed |
 | [FanBar](https://github.com/helson-lin/FanBar) 0.16.0 | 0.4.0 to 0.4.2 | fixed speeds and curves work |
-| Sleep and wake, fan on automatic | 0.4.2 | slept 4 minutes; keys and BIOS curve fine afterwards |
+| Sleep and wake, fan on automatic | 0.4.2 | more than a dozen sleeps of 40 s to 4 min on two days, all woke normally |
 
 **Not verified yet:** sleep and wake while a speed is held.
 
