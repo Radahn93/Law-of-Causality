@@ -1,0 +1,3 @@
+# GitHub language statistics: this is a C++ project
+*.cpp linguist-language=C++
+*.hpp linguist-language=C++
