@@ -51,7 +51,7 @@ keep the technical name `NUCFanBridge`. Sibling projects for the same machine:
 ```mermaid
 flowchart LR
     APP["Fan app"] -->|"F0Md, F0Tg, FS!"| VSMC["VirtualSMC"]
-    CLI["fanctl.py"] -->|"IORegistry property,<br/>10 s lease"| KEXT
+    ROOT["Root process"] -->|"IORegistry property,<br/>10 s lease"| KEXT
     VSMC --> KEXT["NUCFanBridge<br/>once per second"]
     KEXT -->|"4 bytes: two minimum duties,<br/>two slopes"| WIN["EC memory window<br/>0xFE410500"]
     BIOS["BIOS setup"] -->|at power-on| WIN
@@ -73,11 +73,11 @@ Machine: NUC8i5BEK (i5-8259U), EC firmware 03.19, BIOS fan mode *Balanced*, macO
 | Hold 35 % to 75 % | 0.3.0 | 2570 to 4500 RPM, up and down within 40 RPM |
 | Stop renewing the lease | 0.3.0 | BIOS values back after 9.5 s |
 | 35 % held under full load | 0.3.0 | above 85 °C the EC went to 4500 RPM by itself within 5 s |
-| Apple's SMC keys, written the way Stats does | 0.4.0 | all steps passed |
-| [FanBar](https://github.com/helson-lin/FanBar) 0.16.0 | 0.4.0, 0.4.1 | fixed speeds and curves work |
+| Apple's SMC keys, written the way Stats does | 0.4.0, 0.4.2 | all steps passed |
+| [FanBar](https://github.com/helson-lin/FanBar) 0.16.0 | 0.4.0 to 0.4.2 | fixed speeds and curves work |
+| Sleep and wake, fan on automatic | 0.4.2 | slept 4 minutes; keys and BIOS curve fine afterwards |
 
-**Not verified yet:** 0.4.2 has passed its offline tests but has not been run on hardware. Sleep and wake while a speed
-is held has not been tested with any version.
+**Not verified yet:** sleep and wake while a speed is held.
 
 ## Safety
 
@@ -86,17 +86,18 @@ is held has not been tested with any version.
 - **Read-only by default.** Nothing can be written without the boot-arg `-nfbctl`, and then only by root.
 - **Only what was measured.** It refuses to start unless the EC version is 03.19 and all 15 parameters equal the BIOS
   *Balanced* table.
-- **Everything goes back.** The BIOS values are restored on sleep, shutdown and unload, and when a `fanctl.py` lease
-  runs out. A restore that did not work is repeated every second.
+- **Everything goes back.** The BIOS values are restored on sleep, shutdown and unload, and when the lease of a root
+  process runs out. A restore that did not work is repeated every second.
 - **It watches the fan.** Implausible speeds or a missing reaction to overheating return the fan to the BIOS curve.
-  The kext then stays locked until `fanctl.py auto` or a reboot.
+  The kext then stays locked until a reboot.
 
-A fan app that crashes leaves its last speed in effect, as on a real Mac. `sudo python3 tools/fanctl.py auto` ends it.
+A fan app that crashes leaves its last speed in effect, as on a real Mac. Open the app again and switch it to
+automatic, or reboot.
 
 ## Requirements and limits
 
 - NUC8 *Bean Canyon* with **EC firmware 03.19**. Another version is refused, because its layout has not been
-  checked. The kext still loads and shows the window, so `tools/p0check.py` can compare it.
+  checked. The kext still loads and shows the window in `ioreg`.
 - BIOS setup: fan mode **Balanced**, secondary sensor *memory* (the default). In *Custom* mode the BIOS leaves the EC
   without overheat limits.
 - macOS 26 (Darwin 25) on x86_64, Lilu and VirtualSMC. SMCSuperIO provides the speed reading for fan apps.
@@ -106,46 +107,34 @@ A fan app that crashes leaves its last speed in effect, as on a real Mac. `sudo 
 
 ## Install
 
-1. Back up your working EFI to a USB stick. Download or clone this repository for the tools. For the kext, either
-   [build it](#build-from-source), or take `NUCFanBridge-<version>.zip` from [Releases](../../releases) and put
-   `NUCFanBridge.kext` into a folder `build/` next to `tools/`.
-2. With the ESP mounted:
-
-   ```bash
-   python3 tools/install.py /Volumes/EFI/EFI             # read-only
-   python3 tools/install.py /Volumes/EFI/EFI --control   # also adds -nfbctl to the boot-args
-   ```
-
-   The script copies the kext next to the old one, verifies it and then swaps them. If anything fails, the old kext and
-   `config.plist` stay. It needs an entry for `SMCSuperIO.kext`, and Lilu and VirtualSMC before it. You can also do it
-   by hand with [examples/Kernel-Add-snippet.plist](examples/Kernel-Add-snippet.plist).
-3. Reboot and check, first without writing anything:
-
-   ```bash
-   python3 tools/p0check.py            # EC version, temperatures, speed, the 15 parameters
-   python3 tools/smctest.py --check    # are the three keys there?
-   sudo python3 tools/smctest.py       # the full test, about 2 minutes
-   ```
+1. Back up your working EFI to a USB stick.
+2. Take `NUCFanBridge-<version>.zip` from [Releases](../../releases), or [build the kext](#build-from-source).
+3. Mount the ESP and copy `NUCFanBridge.kext` into `EFI/OC/Kexts`.
+4. In `config.plist`, add the entry from [examples/Kernel-Add-snippet.plist](examples/Kernel-Add-snippet.plist) to
+   *Kernel → Add*, after `Lilu.kext`, `VirtualSMC.kext` and `SMCSuperIO.kext`.
+5. Reboot. Without a boot-arg the kext only reads. Check it with `ioreg -lw0 -r -c NUCFanBridge`:
+   `Status` should be `ok`, and `Window` should start with `0319`, the EC version.
+6. To allow control, add `-nfbctl` to the boot-args and reboot. `Access` is now `control`, and `SmcKeys` is `registered`.
 
 | Boot-arg | Meaning |
 |---|---|
 | `-nfbctl` | allow control |
 | `-nfboff` | do not attach at all |
 
-`install.py /Volumes/EFI/EFI --remove` takes everything out again.
+To update, replace the kext. To remove it, take out the entry, the kext and the boot-arg.
 
 ## Use
 
-Any app that writes `F0Md` / `F0Tg` or `FS! ` should work; tested with FanBar. Or from the terminal:
+Any app that writes `F0Md` / `F0Tg` or `FS! ` should work; tested with FanBar. `ioreg -lw0 -r -c NUCFanBridge` shows
+what the kext is doing:
 
-| Command | Effect |
+| Property | Meaning |
 |---|---|
-| `python3 tools/fanctl.py status` | who controls the fan; writes nothing |
-| `sudo python3 tools/fanctl.py set 50` | hold 50 % until Ctrl-C |
-| `sudo python3 tools/fanctl.py auto` | back to the BIOS curve whoever is in control; unlocks the protection |
-| `sudo python3 tools/fanctl.py calibrate` | measure duty against speed, about 6 minutes |
-
-The tools print Chinese only. `ioreg -lw0 -r -c NUCFanBridge` shows the raw state.
+| `CtlBy` | who controls the fan: `BIOS` or `SMC keys` |
+| `CtlDuty` | the duty being held, in percent |
+| `SmcTarget` | the speed the app asked for |
+| `SmcRefused` | why a request is not carried out |
+| `CtlTripped` | `Yes`: the protection has tripped and stays locked until a reboot |
 
 ## Build from source
 
@@ -154,11 +143,10 @@ Needs Xcode or the Command Line Tools, and git.
 ```bash
 ./build.sh           # fetches MacKernelSDK, Lilu 1.7.2 and VirtualSMC 1.3.8 into ./deps on the first run
 ./tests/run.sh       # all tests, in user space; no kext is loaded
-python3 tools/checkkext.py /Volumes/EFI/EFI   # symbols against this Mac's kernel, Lilu and VirtualSMC
 ```
 
-The tests run the real control code against a simulated EC with injected faults. `test_together.py` also drives it with
-the real command-line tools. They show what the kext decides, not how the hardware reacts.
+The tests run the real control code against a simulated EC with injected faults. They show what the kext
+decides, not how the hardware reacts.
 
 ## Repository layout
 
@@ -168,8 +156,7 @@ NUCFanBridge/       kext sources
   nfb_smc.hpp         SMC keys to duty, and who is in control
   nfb_keys.cpp        the three VirtualSMC keys
   NUCFanBridge.cpp    IOKit driver, the EC window
-tools/              command-line tools (Chinese output)
-  firmware/           scripts used for the firmware analysis
+tools/firmware/     two C helpers from the firmware analysis
 tests/              user-space tests
 data/               measurements from the test machine
 docs/               DESIGN, English and Chinese

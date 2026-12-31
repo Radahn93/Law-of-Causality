@@ -5,9 +5,16 @@ English | [简体中文](CHANGELOG.zh-CN.md)
 Version numbers are those of the NUCFanBridge kext. 0.4.2 is the first version published here; the earlier ones were test
 builds for the development machine.
 
+## Repository — 2026-12-30
+
+The kext is unchanged.
+
+- Removed the Python command-line tools and their tests. Installation is by hand, checks go through `ioreg`, control through a fan app.
+- 0.4.2 has been run on hardware since 2026-12-28; see [Status](README.md#status).
+
 ## 0.4.2 — 2026-12-28
 
-Fixes findings of an independent review of 0.4.1. Offline tests only so far, not yet run on hardware.
+Fixes findings of an independent review of 0.4.1. The Python tools named below came with this version.
 
 ### Fixed
 - A lost slope write during a restore could leave the fan at a flat 35 %, and the kext then gave up. A duty is now taken

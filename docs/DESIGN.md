@@ -89,10 +89,12 @@ between going to sleep and the first power-on message.
 VirtualSMC may call key handlers with a spin lock held. They therefore only change one atomic word, the mailbox, and the
 driver's one-second timer acts on it. Fan apps write each key once, so a request through the keys has no lease.
 
-- The keys win over `fanctl.py`, whose lease is refused while they are manual.
-- When `fanctl.py set` ends, it ends its own lease and nothing else.
-- `fanctl.py auto` resets everything: keys back to automatic, lease ended, protection unlocked. A counter tells any
-  `set` that is still running to stop.
+There is a second way in, called `fanctl` in the code: a root process sets IORegistry properties of the kext.
+
+- `Duty` = 35 to 75 holds that duty for 10 s and has to be renewed; 0 ends this lease and nothing else.
+- `Reset` gives everything back: keys to automatic, lease ended, protection unlocked. The counter `CtlResets` tells a
+  process that is still renewing to stop.
+- The keys win: while they are manual, a lease is refused.
 - A request that cannot be carried out for 20 s sets the keys back to automatic, so that the app shows the truth.
 - After wake the keys are automatic; the app has to ask again.
 
@@ -117,7 +119,7 @@ The kext interpolates between these points, using the mean of both directions.
 
 - Sleep and wake while a speed is held has not been tested on hardware.
 - After wake the kext accepts requests from `kIOMessageSystemWillPowerOn` on, when most devices are not powered yet.
-  Whether it should wait for `kIOMessageSystemHasPoweredOn` will be decided from a recorded sleep (`tools/sleeplog.py`).
+  Whether it should wait for `kIOMessageSystemHasPoweredOn` will be decided from a recorded sleep.
 - Other EC versions and the Cool and Quiet tables are refused.
 
 ## 7. Repeating the firmware analysis
@@ -130,6 +132,5 @@ The firmware is not part of this repository. It came from `BE0097 Intel BIOS.zip
 | `BE0097.bio` | `8b5c86b067802c0d0320610734d2dd3836da2a88984caa5378b4fb7991335904` |
 | EC firmware (FFS file `698cb219`, decompressed, first 4 bytes removed, 129024 bytes) | `f45840145de84792c48629eaeaaba6afc292524289018813eefd1e57d1b2a303` |
 
-In [`tools/firmware/`](../tools/firmware): `efidec.c` (EFI decompressor), `fvunpack.py` (unpacks firmware volumes, needs
-the compiled `efidec` in the same folder), `dis51.py` (8051 disassembler, for example `dis51.py ec.bin cc54-cd35`),
-`smclog.c` (logs speed and temperatures through AppleSMC), `fit.py` (replays the rule on such a log).
+In [`tools/firmware/`](../tools/firmware): `efidec.c` (EFI decompressor) and `smclog.c` (logs speed and temperatures
+through AppleSMC). Unpacking the firmware volumes and disassembling the EC's 8051 code needs other tools.

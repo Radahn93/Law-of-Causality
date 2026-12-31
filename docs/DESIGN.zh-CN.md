@@ -78,9 +78,11 @@ EC 把 `0x500` 起的 256 字节开放给主机，没有设写保护。BIOS 模�
 
 VirtualSMC 可能在持有自旋锁时调用键的回调，所以回调只改一个原子字（信箱），由驱动每秒一次的定时器去执行。风扇软件每个键只写一次，因此通过键提出的请求没有租约。
 
-- 键优先于 `fanctl.py`：键处于手动时，租约会被拒绝。
-- `fanctl.py set` 退出时，只结束自己的租约。
-- `fanctl.py auto` 重置一切：键改回自动，结束租约，解除锁定。一个计数器会让还在运行的 `set` 停下来。
+另外还有一个入口，代码里叫 `fanctl`：由 root 进程设置 kext 的 IORegistry 属性。
+
+- `Duty` = 35 到 75：保持这个占空比 10 秒，需要不断续期；0 只结束这份租约。
+- `Reset` 全部交还：键改回自动，结束租约，解除锁定。计数器 `CtlResets` 会让还在续期的进程停下来。
+- 键优先：键处于手动时，租约会被拒绝。
 - 请求 20 秒都执行不了，就把键改回自动，让软件显示真实状态。
 - 唤醒后键是自动，软件需要重新提出请求。
 
@@ -101,7 +103,7 @@ kext 取两个方向的平均值，在这些点之间插值。
 ## 6. 未决事项
 
 - 控速期间的睡眠唤醒，还没有在实机上测过。
-- 唤醒后，kext 从 `kIOMessageSystemWillPowerOn` 起就接受请求，那时多数设备还没有上电。要不要等到 `kIOMessageSystemHasPoweredOn`，看实机的睡眠记录（`tools/sleeplog.py`）再定。
+- 唤醒后，kext 从 `kIOMessageSystemWillPowerOn` 起就接受请求，那时多数设备还没有上电。要不要等到 `kIOMessageSystemHasPoweredOn`，看实机的睡眠记录再定。
 - 其他 EC 版本，以及 Cool、Quiet 两张表，目前都拒绝控速。
 
 ## 7. 重复固件分析
@@ -113,4 +115,4 @@ kext 取两个方向的平均值，在这些点之间插值。
 | `BE0097.bio` | `8b5c86b067802c0d0320610734d2dd3836da2a88984caa5378b4fb7991335904` |
 | EC 固件（FFS 文件 `698cb219`，解压后去掉前 4 字节，129024 字节） | `f45840145de84792c48629eaeaaba6afc292524289018813eefd1e57d1b2a303` |
 
-[`tools/firmware/`](../tools/firmware) 里：`efidec.c`（EFI 解压）、`fvunpack.py`（拆固件卷，需要编译好的 `efidec` 在同一目录）、`dis51.py`（8051 反汇编，例如 `dis51.py ec.bin cc54-cd35`）、`smclog.c`（通过 AppleSMC 记录转速和温度）、`fit.py`（在这样的记录上重放规则）。
+[`tools/firmware/`](../tools/firmware) 里：`efidec.c`（EFI 解压）和 `smclog.c`（通过 AppleSMC 记录转速和温度）。拆固件卷和反汇编 EC 的 8051 代码需要另找工具。

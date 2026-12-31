@@ -8,4 +8,3 @@ for t in test_*.cpp; do
   xcrun -sdk macosx clang++ -std=c++17 -O1 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover -I ../NUCFanBridge -I . "$t" -o "$TMP/test"
   echo "$t"; "$TMP/test"
 done
-for t in test_*.py; do echo "$t"; python3 -B "$t"; done

@@ -46,7 +46,7 @@ Intel NUC8（Bean Canyon）的风扇。它给 VirtualSMC 加上苹果的风扇�
 ```mermaid
 flowchart LR
     APP["风扇软件"] -->|"F0Md、F0Tg、FS!"| VSMC["VirtualSMC"]
-    CLI["fanctl.py"] -->|"IORegistry 属性，<br/>10 秒租约"| KEXT
+    ROOT["root 进程"] -->|"IORegistry 属性，<br/>10 秒租约"| KEXT
     VSMC --> KEXT["NUCFanBridge<br/>每秒一次"]
     KEXT -->|"4 个字节：两路最低占空比、<br/>两路斜率"| WIN["EC 内存窗口<br/>0xFE410500"]
     BIOS["BIOS 设置"] -->|开机时写入| WIN
@@ -65,24 +65,25 @@ EC 根据一块内存窗口里的 15 个字节算出风扇占空比。这块窗�
 | 固定在 35%–75% | 0.3.0 | 2570–4500 RPM，升档和降档相差不超过 40 RPM |
 | 停止续期 | 0.3.0 | 9.5 秒后恢复 BIOS 原值 |
 | 固定 35% 时满载 | 0.3.0 | 越过 85 °C 后，EC 自己在 5 秒内拉到 4500 RPM |
-| 按 Stats 的顺序写苹果的 SMC 键 | 0.4.0 | 全部通过 |
-| [FanBar](https://github.com/helson-lin/FanBar) 0.16.0 | 0.4.0、0.4.1 | 固定转速和曲线都正常 |
+| 按 Stats 的顺序写苹果的 SMC 键 | 0.4.0、0.4.2 | 全部通过 |
+| [FanBar](https://github.com/helson-lin/FanBar) 0.16.0 | 0.4.0 至 0.4.2 | 固定转速和曲线都正常 |
+| 自动模式下睡眠唤醒 | 0.4.2 | 睡了 4 分钟，唤醒后 SMC 键和 BIOS 曲线都正常 |
 
-**还没有验证的：** 0.4.2 通过了离线测试，但还没有上机。控速期间的睡眠唤醒，任何版本都还没有测过。
+**还没有验证的：** 控速期间的睡眠唤醒。
 
 ## 安全
 
 - **只写 4 个字节，范围很窄。** 能写的只有两路最低占空比（35–75%，和 BIOS 自己用的范围相同）和两路斜率（0，或 BIOS 原值 2）。代码里没有写风扇模式或过热阈值的路径。
 - **默认只读。** 启动参数里没有 `-nfbctl` 就不能写；有了也只有 root 能写。
 - **只在实测过的条件下工作。** EC 版本必须是 03.19，15 个参数必须与 BIOS 的 *Balanced* 表完全一致，否则拒绝。
-- **一定会还原。** 睡眠、关机、卸载时，以及 `fanctl.py` 的租约到期时，都会恢复 BIOS 原值。没还原成功就每秒重试。
-- **一直盯着风扇。** 转速不合理，或过热时没有拉满，就交还给 BIOS 曲线，并保持锁定，直到运行 `fanctl.py auto` 或重启。
+- **一定会还原。** 睡眠、关机、卸载时，以及 root 进程的租约到期时，都会恢复 BIOS 原值。没还原成功就每秒重试。
+- **一直盯着风扇。** 转速不合理，或过热时没有拉满，就交还给 BIOS 曲线，并保持锁定，直到重启。
 
-风扇软件崩溃后，会保持它最后设定的转速，真 Mac 也是这样。`sudo python3 tools/fanctl.py auto` 可以立即结束。
+风扇软件崩溃后，会保持它最后设定的转速，真 Mac 也是这样。重新打开软件改回自动，或者重启，就能结束。
 
 ## 要求与限制
 
-- NUC8 *Bean Canyon*，**EC 固件 03.19**。其他版本的布局没有核对过，会拒绝控速。kext 仍会加载并显示窗口内容，可以用 `tools/p0check.py` 比对。
+- NUC8 *Bean Canyon*，**EC 固件 03.19**。其他版本的布局没有核对过，会拒绝控速。kext 仍会加载，并在 `ioreg` 里显示窗口内容。
 - BIOS 里风扇模式选 **Balanced**，副传感器为内存（默认）。*Custom* 模式下，BIOS 不会给 EC 设过热阈值。
 - macOS 26（Darwin 25）x86_64，Lilu 和 VirtualSMC。风扇软件看到的转速由 SMCSuperIO 提供。
 - 低于 2570 RPM 按 35% 执行，高于 4500 RPM 按 75% 执行。EC 每秒约调整 1%。
@@ -90,44 +91,32 @@ EC 根据一块内存窗口里的 15 个字节算出风扇占空比。这块窗�
 
 ## 安装
 
-1. 把能用的 EFI 备份到 U 盘。工具在本仓库里，先下载或克隆。kext 可以[自己编译](#从源码编译)，也可以从 [Releases](../../releases) 下载
-   `NUCFanBridge-<版本>.zip`，把里面的 `NUCFanBridge.kext` 放进与 `tools/` 同级的 `build/` 文件夹。
-2. 挂载 ESP 后：
-
-   ```bash
-   python3 tools/install.py /Volumes/EFI/EFI             # 只读
-   python3 tools/install.py /Volumes/EFI/EFI --control   # 同时在启动参数里加 -nfbctl
-   ```
-
-   脚本先把新 kext 放在旧的旁边，核对后再替换。中途出错时，旧 kext 和 `config.plist` 都不变。它要求配置里有 `SMCSuperIO.kext` 条目，
-   并且 Lilu 和 VirtualSMC 排在前面。也可以照 [examples/Kernel-Add-snippet.plist](examples/Kernel-Add-snippet.plist) 手动添加。
-3. 重启后检查，先做不写入的：
-
-   ```bash
-   python3 tools/p0check.py            # EC 版本、温度、转速、15 个参数
-   python3 tools/smctest.py --check    # 三个键在不在
-   sudo python3 tools/smctest.py       # 完整测试，约 2 分钟
-   ```
+1. 把能用的 EFI 备份到 U 盘。
+2. 从 [Releases](../../releases) 下载 `NUCFanBridge-<版本>.zip`，或者[自己编译](#从源码编译)。
+3. 挂载 ESP，把 `NUCFanBridge.kext` 复制到 `EFI/OC/Kexts`。
+4. 在 `config.plist` 的 *Kernel → Add* 里加上 [examples/Kernel-Add-snippet.plist](examples/Kernel-Add-snippet.plist) 中的条目，
+   排在 `Lilu.kext`、`VirtualSMC.kext` 和 `SMCSuperIO.kext` 之后。
+5. 重启。没加启动参数时 kext 只读。用 `ioreg -lw0 -r -c NUCFanBridge` 检查：`Status` 应为 `ok`，`Window` 应以 `0319`（EC 版本）开头。
+6. 要允许控速，在启动参数里加 `-nfbctl` 再重启。这时 `Access` 为 `control`，`SmcKeys` 为 `registered`。
 
 | 启动参数 | 含义 |
 |---|---|
 | `-nfbctl` | 允许控速 |
 | `-nfboff` | 完全不加载 |
 
-`install.py /Volumes/EFI/EFI --remove` 会全部移除。
+更新时直接替换 kext。移除时删掉条目、kext 和启动参数。
 
 ## 使用
 
-会写 `F0Md` / `F0Tg` 或 `FS! ` 的软件应该都能用，实测过的是 FanBar。也可以用命令行：
+会写 `F0Md` / `F0Tg` 或 `FS! ` 的软件应该都能用，实测过的是 FanBar。`ioreg -lw0 -r -c NUCFanBridge` 可以看到 kext 在做什么：
 
-| 命令 | 作用 |
+| 属性 | 含义 |
 |---|---|
-| `python3 tools/fanctl.py status` | 看现在由谁控速，不写入 |
-| `sudo python3 tools/fanctl.py set 50` | 保持 50%，按 Ctrl-C 结束 |
-| `sudo python3 tools/fanctl.py auto` | 不管由谁控速，都交还给 BIOS 曲线，并解除保护锁定 |
-| `sudo python3 tools/fanctl.py calibrate` | 逐档测转速，约 6 分钟 |
-
-`ioreg -lw0 -r -c NUCFanBridge` 可以看到原始状态。
+| `CtlBy` | 由谁控速：`BIOS` 或 `SMC keys` |
+| `CtlDuty` | 正在保持的占空比（%） |
+| `SmcTarget` | 软件要求的转速 |
+| `SmcRefused` | 请求没有执行的原因 |
+| `CtlTripped` | `Yes` 表示保护已触发，锁定到重启为止 |
 
 ## 从源码编译
 
@@ -136,10 +125,9 @@ EC 根据一块内存窗口里的 15 个字节算出风扇占空比。这块窗�
 ```bash
 ./build.sh           # 第一次运行时把 MacKernelSDK、Lilu 1.7.2、VirtualSMC 1.3.8 下载到 ./deps
 ./tests/run.sh       # 全部测试，在用户态运行，不加载 kext
-python3 tools/checkkext.py /Volumes/EFI/EFI   # 对照本机内核、Lilu 和 VirtualSMC 核对符号
 ```
 
-测试让真正的控速代码面对一个会出故障的模拟 EC，`test_together.py` 还会用真正的命令行工具去驱动它。它们能证明 kext 会怎么判断，不能证明硬件会怎么反应。
+测试让真正的控速代码面对一个会出故障的模拟 EC。它们能证明 kext 会怎么判断，不能证明硬件会怎么反应。
 
 ## 目录结构
 
@@ -149,8 +137,7 @@ NUCFanBridge/       kext 源码
   nfb_smc.hpp         SMC 键换算成占空比，以及由谁控速
   nfb_keys.cpp        VirtualSMC 的三个键
   NUCFanBridge.cpp    IOKit 驱动和 EC 窗口
-tools/              命令行工具
-  firmware/           分析固件用的脚本
+tools/firmware/     分析固件时用的两个 C 小工具
 tests/              用户态测试
 data/               测试机上的实测数据
 docs/               设计文档，中英文
