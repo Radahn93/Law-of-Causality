@@ -5,17 +5,17 @@ English | [简体中文](CHANGELOG.zh-CN.md)
 Version numbers are those of the NUCFanBridge kext. 0.4.2 is the first version published here; the earlier ones were test
 builds for the development machine.
 
-## Repository — 2026-12-31
+## 1.0.0 — 2026-12-31
 
-- The documentation now gives the EC version the way Intel does: 3.25 instead of 03.19. It is the same firmware.
-- Sleep and wake while a fan app holds a speed has been tested.
+The control code is that of 0.4.2, which has since been tested on hardware, including sleep and wake while a fan app
+holds a speed; see [Status](README.md#status).
 
-## Repository — 2026-12-30
+### Changed
+- The EC version is given the way Intel does, in the documentation and in the kext's message: 3.25 instead of 03.19. It is
+  the same firmware.
 
-The kext is unchanged.
-
-- Removed the Python command-line tools and their tests. Installation is by hand, checks go through `ioreg`, control through a fan app.
-- 0.4.2 has been run on hardware since 2026-12-28; see [Status](README.md#status).
+### Removed
+- The Python command-line tools and their tests. Installation is by hand, checks go through `ioreg`, control through a fan app.
 
 ## 0.4.2 — 2026-12-28
 

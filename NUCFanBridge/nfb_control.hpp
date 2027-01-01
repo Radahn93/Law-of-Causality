@@ -27,7 +27,8 @@ namespace nfb { namespace ctl {
 	constexpr uint32_t FullSpeedRpm   = 4000;   // 75 % measured about 4500 RPM, reached within 10 s
 	constexpr bool plausible(uint32_t rpm) { return rpm >= StallRpm && rpm <= HighestRpm; }
 
-	// EC build this was measured on (P0 and P1, 2026-12-28), and the BIOS "Balanced" table for CPU + DIMM at 570-57E.
+	// EC build this was measured on (P0 and P1, 2026-12-28), bytes 03 19, which Intel writes as 3.25,
+	// and the BIOS "Balanced" table for CPU + DIMM at 570-57E.
 	constexpr uint8_t EcVersion[2] = {0x03, 0x19};
 	constexpr uint8_t ParamBase    = 0x70;
 	constexpr uint8_t Balanced[]   = {1, 8, 1, 85, 35, 65, 2, 40, 70, 60, 35, 55, 2, 32, 75};
@@ -66,7 +67,7 @@ namespace nfb { namespace ctl {
 
 		const char *refusal() {
 			if (io.read(0) != EcVersion[0] || io.read(1) != EcVersion[1])
-				return "EC version is not 03.19";
+				return "EC version is not 3.25";
 			if (!paramsAre(BiosDuty, Slope::Bios))
 				return "fan parameters are not the BIOS Balanced table";
 			return plausible(rpm()) ? nullptr : "fan speed reading is implausible";

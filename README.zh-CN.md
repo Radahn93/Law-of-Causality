@@ -70,6 +70,8 @@ EC 根据一块内存窗口里的 15 个字节算出风扇占空比。这块窗�
 | 自动模式下睡眠唤醒 | 0.4.2 | 两天里睡了十几次，每次 40 秒到 4 分钟，唤醒都正常 |
 | FanBar 定在 3400 RPM 时睡眠唤醒 | 0.4.2 | 睡前已恢复 BIOS 原值；唤醒 7 秒后 FanBar 重新控速，再过约 15 秒回到 3400 RPM |
 
+1.0.0 的控速代码与 0.4.2 相同，只有版本号和一条提示文字不同。
+
 **还没有验证的：** 软件在睡眠前没有主动交还风扇的情况。FanBar 会先交还；如果软件不交还，就由 kext 自己恢复 BIOS 原值，这条路径目前只有离线测试。
 
 ## 安全
@@ -97,7 +99,7 @@ EC 根据一块内存窗口里的 15 个字节算出风扇占空比。这块窗�
 3. 挂载 ESP，把 `NUCFanBridge.kext` 复制到 `EFI/OC/Kexts`。
 4. 在 `config.plist` 的 *Kernel → Add* 里加上 [examples/Kernel-Add-snippet.plist](examples/Kernel-Add-snippet.plist) 中的条目，
    排在 `Lilu.kext`、`VirtualSMC.kext` 和 `SMCSuperIO.kext` 之后。
-5. 重启。没加启动参数时 kext 只读。用 `ioreg -lw0 -r -c NUCFanBridge` 检查：`Status` 应为 `ok`，`Window` 应以 `0319` 开头。它就是 EC 3.25：版本号按十六进制存放，kext 的提示里也写作 03.19。
+5. 重启。没加启动参数时 kext 只读。用 `ioreg -lw0 -r -c NUCFanBridge` 检查：`Status` 应为 `ok`，`Window` 应以 `0319` 开头。它就是 EC 3.25：版本号按十六进制存放。
 6. 要允许控速，在启动参数里加 `-nfbctl` 再重启。这时 `Access` 为 `control`，`SmcKeys` 为 `registered`。
 
 | 启动参数 | 含义 |

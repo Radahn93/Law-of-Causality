@@ -1,5 +1,5 @@
 //
-// NUCFanBridge 0.4.2 - NUC8 (Bean Canyon) EC parameter window.
+// NUCFanBridge 1.0.0 - NUC8 (Bean Canyon) EC parameter window.
 //
 // Always      Maps 256 bytes at 0xFE410500 READ-ONLY and publishes them in the IORegistry.
 // -nfbctl     Lets the fan be held at 35-75 %, in two ways:

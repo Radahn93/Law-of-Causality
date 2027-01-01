@@ -12,7 +12,7 @@ cd "$(dirname "$0")"
 
 PRODUCT=NUCFanBridge
 BUNDLE_ID=org.nfb.NUCFanBridge
-VERSION=0.4.2
+VERSION=1.0.0
 LILU_TAG=${LILU_TAG:-1.7.2}
 VSMC_TAG=${VSMC_TAG:-1.3.8}
 

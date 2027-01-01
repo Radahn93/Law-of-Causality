@@ -78,6 +78,8 @@ Machine: NUC8i5BEK (i5-8259U), EC firmware 3.25, BIOS fan mode *Balanced*, macOS
 | Sleep and wake, fan on automatic | 0.4.2 | more than a dozen sleeps of 40 s to 4 min on two days, all woke normally |
 | Sleep and wake while FanBar holds 3400 RPM | 0.4.2 | BIOS values back before sleep; FanBar took the fan again 7 s after wake, 3400 RPM reached 15 s later |
 
+1.0.0 has the same control code as 0.4.2; only the version number and one message differ.
+
 **Not verified yet:** sleep with an app that does not give the fan back first. FanBar does; otherwise the kext restores the
 BIOS values itself, which only the offline tests have covered so far.
 
@@ -116,7 +118,7 @@ automatic, or reboot.
    *Kernel → Add*, after `Lilu.kext`, `VirtualSMC.kext` and `SMCSuperIO.kext`.
 5. Reboot. Without a boot-arg the kext only reads. Check it with `ioreg -lw0 -r -c NUCFanBridge`:
    `Status` should be `ok`, and `Window` should start with `0319`. That is EC 3.25: the version is stored
-   in hexadecimal, and messages of the kext also write it as 03.19.
+   in hexadecimal.
 6. To allow control, add `-nfbctl` to the boot-args and reboot. `Access` is now `control`, and `SmcKeys` is `registered`.
 
 | Boot-arg | Meaning |
