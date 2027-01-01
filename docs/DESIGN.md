@@ -117,9 +117,11 @@ The kext interpolates between these points, using the mean of both directions.
 
 ## 6. Open points
 
-- Sleep and wake while a speed is held has not been tested on hardware.
+- Sleep while FanBar held a speed worked (2026-12-31), but FanBar gave the fan back just before the kext was told to. The
+  kext's own restore at sleep has not been seen on hardware.
 - After wake the kext accepts requests from `kIOMessageSystemWillPowerOn` on, when most devices are not powered yet.
-  Whether it should wait for `kIOMessageSystemHasPoweredOn` will be decided from a recorded sleep.
+  In the recorded sleep FanBar's request came 4 s after `kIOMessageSystemHasPoweredOn`, so waiting for that message was not
+  needed. An app that asks earlier has not been tested.
 - Other EC versions and the Cool and Quiet tables are refused.
 
 ## 7. Repeating the firmware analysis

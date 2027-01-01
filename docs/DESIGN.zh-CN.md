@@ -102,8 +102,8 @@ kext 取两个方向的平均值，在这些点之间插值。
 
 ## 6. 未决事项
 
-- 控速期间的睡眠唤醒，还没有在实机上测过。
-- 唤醒后，kext 从 `kIOMessageSystemWillPowerOn` 起就接受请求，那时多数设备还没有上电。要不要等到 `kIOMessageSystemHasPoweredOn`，看实机的睡眠记录再定。
+- FanBar 控速期间的睡眠唤醒已实测正常（2026-12-31），但 FanBar 抢在 kext 收到睡眠通知之前就交还了风扇。kext 自己在睡前还原，还没有在实机上见到。
+- 唤醒后，kext 从 `kIOMessageSystemWillPowerOn` 起就接受请求，那时多数设备还没有上电。在记录到的那次睡眠里，FanBar 的请求比 `kIOMessageSystemHasPoweredOn` 晚 4 秒，所以没有必要再等。更早提出请求的软件还没有测过。
 - 其他 EC 版本，以及 Cool、Quiet 两张表，目前都拒绝控速。
 
 ## 7. 重复固件分析

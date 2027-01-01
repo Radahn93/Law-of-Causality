@@ -76,8 +76,10 @@ Machine: NUC8i5BEK (i5-8259U), EC firmware 03.19, BIOS fan mode *Balanced*, macO
 | Apple's SMC keys, written the way Stats does | 0.4.0, 0.4.2 | all steps passed |
 | [FanBar](https://github.com/helson-lin/FanBar) 0.16.0 | 0.4.0 to 0.4.2 | fixed speeds and curves work |
 | Sleep and wake, fan on automatic | 0.4.2 | more than a dozen sleeps of 40 s to 4 min on two days, all woke normally |
+| Sleep and wake while FanBar holds 3400 RPM | 0.4.2 | BIOS values back before sleep; FanBar took the fan again 7 s after wake, 3400 RPM reached 15 s later |
 
-**Not verified yet:** sleep and wake while a speed is held.
+**Not verified yet:** sleep with an app that does not give the fan back first. FanBar does; otherwise the kext restores the
+BIOS values itself, which only the offline tests have covered so far.
 
 ## Safety
 
