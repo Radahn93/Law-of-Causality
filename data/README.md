@@ -1,6 +1,6 @@
 # Measurements / 实测数据
 
-NUC8i5BEK, EC 03.19, 2026-12-28.
+NUC8i5BEK, EC 3.25 (`0319`), 2026-12-28.
 
 | File | Kext | Content / 内容 |
 |---|---|---|

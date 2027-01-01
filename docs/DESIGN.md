@@ -2,7 +2,7 @@
 
 English | [简体中文](DESIGN.zh-CN.md)
 
-Machine: NUC8i5BEK (i5-8259U), EC firmware 03.19, macOS 26.7.5. All measurements were taken on 2026-12-28 and are in
+Machine: NUC8i5BEK (i5-8259U), EC firmware 3.25, macOS 26.7.5. All measurements were taken on 2026-12-28 and are in
 [`data/`](../data). Offsets are relative to `0xFE410000`; the EC sees the same memory at `0x0000`.
 
 ## 1. What the firmware does
@@ -18,7 +18,7 @@ writes the fan table there with ordinary memory stores.
 
 | Offset | Meaning | Balanced | Cool | Quiet |
 |---|---|---|---|---|
-| `500`, `501` | EC version | | | |
+| `500`, `501` | EC version, in binary: `03 19` is 3.25, `03 1A` is 3.26 | | | |
 | `502`–`506` | temperatures: CPU, PCH, VR, memory, board | | | |
 | `508`, `509` | fan speed, big-endian RPM | | | |
 | `570` / `571` | primary / secondary sensor (1 = CPU, 2 = PCH, 8 = memory, 0x10 = board) | 1 / 8 | 1 / 8 | 1 / 8 |
@@ -42,7 +42,7 @@ else: each path = minimum                                   up to its start temp
       the duty moves towards the higher of the two paths, 1 % at a time
 ```
 
-The analysed firmware is the one in BIOS BE0097, EC version 03.1A. The test machine has 03.19: same layout, same
+The analysed firmware is the one in BIOS BE0097, EC version 3.26. The test machine has 3.25: same layout, same
 table, same limits, but 1 % per second instead of 1 % per two seconds.
 
 ## 2. How the fan is held
@@ -57,7 +57,7 @@ The overheat limits and the maximum keep their BIOS values, so the EC still goes
 
 ## 3. Control rules (`nfb_control.hpp`)
 
-**Before the first write** the EC version must be 03.19, all 15 parameters must equal the Balanced table and the speed
+**Before the first write** the EC version must be 3.25, all 15 parameters must equal the Balanced table and the speed
 must be plausible (1000–6000 RPM). A writable mapping exists only while a duty is held or a restore is under way.
 
 **While a duty is held**, every second:

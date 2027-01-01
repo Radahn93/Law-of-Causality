@@ -11,7 +11,7 @@
 Intel NUC8（Bean Canyon）的风扇。它给 VirtualSMC 加上苹果的风扇控制键，再把这些键转译成 NUC 的嵌入式控制器（EC）每秒读取一次的参数。
 
 > [!WARNING]
-> 实验性的内核扩展，只在**一台机器**上开发和测试过（NUC8i5BEK，EC 固件 03.19）。它会写 EC 的内存。试用前请先把能用的 EFI 备份到 U 盘。
+> 实验性的内核扩展，只在**一台机器**上开发和测试过（NUC8i5BEK，EC 固件 3.25）。它会写 EC 的内存。试用前请先把能用的 EFI 备份到 U 盘。
 
 ## 目录
 
@@ -58,7 +58,7 @@ EC 根据一块内存窗口里的 15 个字节算出风扇占空比。这块窗�
 
 ## 当前状态
 
-机器：NUC8i5BEK（i5-8259U），EC 固件 03.19，BIOS 风扇模式 *Balanced*，macOS 26.7.5（25G450），Lilu 1.7.2，VirtualSMC 1.3.8。
+机器：NUC8i5BEK（i5-8259U），EC 固件 3.25，BIOS 风扇模式 *Balanced*，macOS 26.7.5（25G450），Lilu 1.7.2，VirtualSMC 1.3.8。
 
 | 实机测试 | kext | 结果 |
 |---|---|---|
@@ -76,7 +76,7 @@ EC 根据一块内存窗口里的 15 个字节算出风扇占空比。这块窗�
 
 - **只写 4 个字节，范围很窄。** 能写的只有两路最低占空比（35–75%，和 BIOS 自己用的范围相同）和两路斜率（0，或 BIOS 原值 2）。代码里没有写风扇模式或过热阈值的路径。
 - **默认只读。** 启动参数里没有 `-nfbctl` 就不能写；有了也只有 root 能写。
-- **只在实测过的条件下工作。** EC 版本必须是 03.19，15 个参数必须与 BIOS 的 *Balanced* 表完全一致，否则拒绝。
+- **只在实测过的条件下工作。** EC 版本必须是 3.25，15 个参数必须与 BIOS 的 *Balanced* 表完全一致，否则拒绝。
 - **一定会还原。** 睡眠、关机、卸载时，以及 root 进程的租约到期时，都会恢复 BIOS 原值。没还原成功就每秒重试。
 - **一直盯着风扇。** 转速不合理，或过热时没有拉满，就交还给 BIOS 曲线，并保持锁定，直到重启。
 
@@ -84,7 +84,7 @@ EC 根据一块内存窗口里的 15 个字节算出风扇占空比。这块窗�
 
 ## 要求与限制
 
-- NUC8 *Bean Canyon*，**EC 固件 03.19**。其他版本的布局没有核对过，会拒绝控速。kext 仍会加载，并在 `ioreg` 里显示窗口内容。
+- NUC8 *Bean Canyon*，**EC 固件 3.25**，对应 BIOS 0083 和 0085（BECFL357）。其他版本会拒绝控速：BIOS 0087 及以后是 3.26，0051 到 0081 是 3.20。kext 仍会加载，并在 `ioreg` 里显示窗口内容。
 - BIOS 里风扇模式选 **Balanced**，副传感器为内存（默认）。*Custom* 模式下，BIOS 不会给 EC 设过热阈值。
 - macOS 26（Darwin 25）x86_64，Lilu 和 VirtualSMC。风扇软件看到的转速由 SMCSuperIO 提供。
 - 低于 2570 RPM 按 35% 执行，高于 4500 RPM 按 75% 执行。EC 每秒约调整 1%。
@@ -97,7 +97,7 @@ EC 根据一块内存窗口里的 15 个字节算出风扇占空比。这块窗�
 3. 挂载 ESP，把 `NUCFanBridge.kext` 复制到 `EFI/OC/Kexts`。
 4. 在 `config.plist` 的 *Kernel → Add* 里加上 [examples/Kernel-Add-snippet.plist](examples/Kernel-Add-snippet.plist) 中的条目，
    排在 `Lilu.kext`、`VirtualSMC.kext` 和 `SMCSuperIO.kext` 之后。
-5. 重启。没加启动参数时 kext 只读。用 `ioreg -lw0 -r -c NUCFanBridge` 检查：`Status` 应为 `ok`，`Window` 应以 `0319`（EC 版本）开头。
+5. 重启。没加启动参数时 kext 只读。用 `ioreg -lw0 -r -c NUCFanBridge` 检查：`Status` 应为 `ok`，`Window` 应以 `0319` 开头。它就是 EC 3.25：版本号按十六进制存放，kext 的提示里也写作 03.19。
 6. 要允许控速，在启动参数里加 `-nfbctl` 再重启。这时 `Access` 为 `control`，`SmcKeys` 为 `registered`。
 
 | 启动参数 | 含义 |

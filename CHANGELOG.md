@@ -5,6 +5,11 @@ English | [简体中文](CHANGELOG.zh-CN.md)
 Version numbers are those of the NUCFanBridge kext. 0.4.2 is the first version published here; the earlier ones were test
 builds for the development machine.
 
+## Repository — 2026-12-31
+
+- The documentation now gives the EC version the way Intel does: 3.25 instead of 03.19. It is the same firmware.
+- Sleep and wake while a fan app holds a speed has been tested.
+
 ## Repository — 2026-12-30
 
 The kext is unchanged.

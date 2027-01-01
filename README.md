@@ -12,7 +12,7 @@ Intel NUC8 (Bean Canyon). It adds Apple's fan control keys to VirtualSMC and tra
 parameters that the NUC's embedded controller (EC) reads once per second.
 
 > [!WARNING]
-> Experimental kernel extension, developed and tested on **one machine** (NUC8i5BEK, EC firmware 03.19). It writes to
+> Experimental kernel extension, developed and tested on **one machine** (NUC8i5BEK, EC firmware 3.25). It writes to
 > the memory of the embedded controller. Keep a known-good EFI on a USB stick before you try it.
 
 ## Contents
@@ -66,7 +66,7 @@ keeps working even if macOS hangs.
 
 ## Status
 
-Machine: NUC8i5BEK (i5-8259U), EC firmware 03.19, BIOS fan mode *Balanced*, macOS 26.7.5 (25G450), Lilu 1.7.2, VirtualSMC 1.3.8.
+Machine: NUC8i5BEK (i5-8259U), EC firmware 3.25, BIOS fan mode *Balanced*, macOS 26.7.5 (25G450), Lilu 1.7.2, VirtualSMC 1.3.8.
 
 | Test on hardware | Kext | Result |
 |---|---|---|
@@ -86,7 +86,7 @@ BIOS values itself, which only the offline tests have covered so far.
 - **Four bytes, narrow ranges.** The only stores are the two minimum duties (35–75 %, the range the BIOS itself uses)
   and the two slopes (0, or the BIOS value 2). There is no code path that writes the fan mode or the overheat limits.
 - **Read-only by default.** Nothing can be written without the boot-arg `-nfbctl`, and then only by root.
-- **Only what was measured.** It refuses to start unless the EC version is 03.19 and all 15 parameters equal the BIOS
+- **Only what was measured.** It refuses to start unless the EC version is 3.25 and all 15 parameters equal the BIOS
   *Balanced* table.
 - **Everything goes back.** The BIOS values are restored on sleep, shutdown and unload, and when the lease of a root
   process runs out. A restore that did not work is repeated every second.
@@ -98,8 +98,8 @@ automatic, or reboot.
 
 ## Requirements and limits
 
-- NUC8 *Bean Canyon* with **EC firmware 03.19**. Another version is refused, because its layout has not been
-  checked. The kext still loads and shows the window in `ioreg`.
+- NUC8 *Bean Canyon* with **EC firmware 3.25**, which comes with BIOS 0083 and 0085 (BECFL357). Other versions are
+  refused: 3.26 in BIOS 0087 and later, 3.20 in BIOS 0051 to 0081. The kext still loads and shows the window in `ioreg`.
 - BIOS setup: fan mode **Balanced**, secondary sensor *memory* (the default). In *Custom* mode the BIOS leaves the EC
   without overheat limits.
 - macOS 26 (Darwin 25) on x86_64, Lilu and VirtualSMC. SMCSuperIO provides the speed reading for fan apps.
@@ -115,7 +115,8 @@ automatic, or reboot.
 4. In `config.plist`, add the entry from [examples/Kernel-Add-snippet.plist](examples/Kernel-Add-snippet.plist) to
    *Kernel → Add*, after `Lilu.kext`, `VirtualSMC.kext` and `SMCSuperIO.kext`.
 5. Reboot. Without a boot-arg the kext only reads. Check it with `ioreg -lw0 -r -c NUCFanBridge`:
-   `Status` should be `ok`, and `Window` should start with `0319`, the EC version.
+   `Status` should be `ok`, and `Window` should start with `0319`. That is EC 3.25: the version is stored
+   in hexadecimal, and messages of the kext also write it as 03.19.
 6. To allow control, add `-nfbctl` to the boot-args and reboot. `Access` is now `control`, and `SmcKeys` is `registered`.
 
 | Boot-arg | Meaning |
